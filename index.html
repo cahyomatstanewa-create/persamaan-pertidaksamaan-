@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Timbangan Ajaib: Persamaan dan Pertidaksamaan Linear</title>
+<meta name="claude:search" content="Simulasi interaktif matematika kelas VII untuk persamaan dan pertidaksamaan linear satu variabel. Siswa menggeser slider pada timbangan dan garis bilangan, lalu mengerjakan tiga soal cerita dengan umpan balik langsung. Tampilan ramah ponsel, bergaya kelas matematika SMP/MTs.">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#1b2236;--mut:#58627a;--line:#d9deeb;--pri:#1f4fd1;--pri-ink:#fff;--soft:#e6edfd;--key:#ffe9a3;--keyink:#5a3b00;--ok:#0f7a58;--okbg:#d9f4ea;--bad:#b3221d;--badbg:#fde3e1;--neg:#d4460c;--unit:#7ea0f2}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1320;--card:#172033;--ink:#eef1f8;--mut:#a7b1c6;--line:#2a3550;--pri:#7aa2ff;--pri-ink:#0a1230;--soft:#1e2c4f;--key:#5a4508;--keyink:#ffe28a;--ok:#62e0b4;--okbg:#10382c;--bad:#ff8c86;--badbg:#431f1e;--neg:#ff9a5c;--unit:#4d6fc0}}
+:root[data-theme="dark"]{--bg:#0e1320;--card:#172033;--ink:#eef1f8;--mut:#a7b1c6;--line:#2a3550;--pri:#7aa2ff;--pri-ink:#0a1230;--soft:#1e2c4f;--key:#5a4508;--keyink:#ffe28a;--ok:#62e0b4;--okbg:#10382c;--bad:#ff8c86;--badbg:#431f1e;--neg:#ff9a5c;--unit:#4d6fc0}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Nunito","Segoe UI",system-ui,sans-serif;line-height:1.5}
+h1,h2,h3{font-family:"Baloo 2","Trebuchet MS",system-ui,sans-serif;line-height:1.2;margin:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.btn{min-height:46px;padding:8px 18px;border-radius:12px;background:var(--pri);color:var(--pri-ink);font-weight:800;border:2px solid var(--pri);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--pri)}
+.btn:disabled{opacity:.4;cursor:default}
+.chip{min-height:46px;min-width:50px;padding:6px 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-weight:800;color:var(--ink);cursor:pointer}
+.chip.on{border-color:var(--pri);background:var(--soft);color:var(--pri)}
+.key{background:var(--key);color:var(--keyink);padding:0 5px;border-radius:5px;font-weight:800}
+.tag-ok{background:var(--okbg);color:var(--ok)} .tag-bad{background:var(--badbg);color:var(--bad)}
+.pill{padding:8px 4px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--mut);font-weight:800;font-size:13px;cursor:pointer;min-height:44px}
+.pill.on{border-color:var(--pri);background:var(--soft);color:var(--pri)}
+.pill.done{color:var(--ok)}
+.opt{display:block;width:100%;text-align:left;min-height:50px;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;margin-top:8px;cursor:pointer}
+.opt.right{border-color:var(--ok);background:var(--okbg)} .opt.wrong{border-color:var(--bad);background:var(--badbg)}
+.fb{border-radius:12px;padding:10px 12px;margin-top:10px}
+input[type=range]{width:100%;height:36px;accent-color:var(--pri)}
+.stage{display:none} .stage.show{display:block}
+svg text{fill:var(--ink);font-family:inherit}
+.blk{fill:var(--pri)} .bt{fill:var(--pri-ink)!important;font-weight:800;font-size:14px} .up{fill:var(--unit)} .un{fill:var(--neg)}
+.str{stroke:var(--mut);stroke-width:1.5;fill:none} .plate{fill:var(--mut)} .beam{stroke:var(--ink);stroke-width:6;stroke-linecap:round}
+.stand{fill:var(--soft)} .lbl{font-size:13px;font-weight:800} .tk{stroke:var(--mut);stroke-width:1.2} .tl{font-size:9px;fill:var(--mut)!important}
+.shade{stroke:var(--pri);stroke-width:9;opacity:.4} .tok{fill:var(--ok)} .tbd{fill:var(--bad)}
+.dotf{fill:var(--pri);stroke:var(--pri);stroke-width:2.5} .doto{fill:var(--card);stroke:var(--pri);stroke-width:2.5}
+#toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(30px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;font-weight:700;opacity:0;transition:.25s;pointer-events:none;z-index:20}
+#toast.show{opacity:1;transform:translateX(-50%)}
+.refl{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;margin-top:8px;min-height:50px;cursor:pointer}
+.refl.on{border-color:var(--ok);background:var(--okbg)}
+textarea{width:100%;border:2px solid var(--line);border-radius:12px;padding:10px;background:var(--card);color:var(--ink);font:inherit;min-height:80px}
+.app{display:grid;grid-template-columns:230px minmax(0,1fr);gap:14px 16px;align-items:start}
+.app>header{grid-column:1/-1}
+.side{grid-column:1;grid-row:2/span 2;position:sticky;top:12px}
+.app>main,.app>.navbtns{grid-column:2}
+.menubtn{display:none}
+.nav-btn{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:8px 12px;border-radius:12px;border:2px solid transparent;background:transparent;color:var(--ink);font-weight:800;text-align:left;cursor:pointer}
+.nav-btn.on{background:var(--soft);border-color:var(--pri);color:var(--pri)}
+.nav-grp{font-size:13px;color:var(--mut);font-weight:700;margin:8px 4px 2px}
+#scrim{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:25}
+@media (max-width:767px){
+.app{display:block}
+.menubtn{display:inline-flex;align-items:center;justify-content:center}
+.side{position:fixed;top:0;left:0;bottom:0;width:270px;max-width:82vw;z-index:30;border-radius:0 16px 16px 0;overflow:auto;transform:translateX(-105%);transition:transform .25s;padding-top:calc(14px + env(safe-area-inset-top,0px));padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+.side.open{transform:none}
+#scrim.show{display:block}
+}
+:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="max-w-6xl mx-auto p-3 sm:p-5 app">
+  <header class="flex items-center gap-3"><button id="menubtn" class="chip menubtn" aria-label="Buka menu">☰</button><div>
+    <h1 class="text-2xl sm:text-3xl font-extrabold">⚖️ Timbangan Ajaib</h1>
+    <p class="text-sm" style="color:var(--mut)">Matematika kelas VII: persamaan dan pertidaksamaan linear satu variabel</p>
+  </div></header>
+  <aside id="side" class="side card" aria-label="Navigasi belajar"><div class="font-extrabold mb-2 flex justify-between items-center">Menu belajar <button class="chip md:hidden" id="closemenu" aria-label="Tutup menu">✕</button></div><nav id="stepper" class="flex flex-col gap-1"></nav></aside><div id="scrim"></div>
+
+  <main>
+  <!-- TAHAP 1: STIMULUS -->
+  <section id="tp" class="stage show card">
+    <div class="fb mb-4" style="background:var(--soft)"><h3 class="font-extrabold mb-1">🎯 Tujuan pembelajaran</h3><p class="text-sm mb-1" style="color:var(--mut)">Setelah belajar, kamu mampu:</p><ul class="space-y-1"><li>✅ Menyelesaikan <b>persamaan</b> linear satu variabel <span class="text-sm" style="color:var(--mut)">(tahap Simulasi)</span></li><li>✅ Menyelesaikan <b>pertidaksamaan</b> linear satu variabel <span class="text-sm" style="color:var(--mut)">(tahap Simulasi)</span></li><li>✅ Menyelesaikan <b>masalah sehari-hari</b> berbentuk persamaan <span class="text-sm" style="color:var(--mut)">(tahap Tantangan)</span></li><li>✅ Menyelesaikan <b>masalah sehari-hari</b> berbentuk pertidaksamaan <span class="text-sm" style="color:var(--mut)">(tahap Tantangan)</span></li></ul></div>
+    <button class="btn w-full" data-go="pen">Mulai belajar ▸</button>
+  </section>
+
+  <!-- PENDAHULUAN -->
+  <section id="pen" class="stage card">
+    <h2 class="text-xl font-extrabold mb-2">Pendahuluan</h2>
+    <p>Matematika dipakai setiap hari untuk menjawab pertanyaan seperti:</p>
+    <ul class="my-2 space-y-1"><li>🛒 “Uangku cukup untuk membeli berapa barang?”</li><li>💰 “Berapa minggu lagi aku bisa membeli sepatu?”</li><li>🌡️ “Kapan suhu air turun di bawah 18°C?”</li></ul>
+    <p>Pertanyaan seperti ini dimodelkan dengan <span class="key">persamaan</span> (satu nilai pasti, tanda =) atau <span class="key">pertidaksamaan</span> (banyak nilai yang mungkin, tanda &lt; &gt; ≤ ≥).</p>
+    <p class="mt-2 text-sm" style="color:var(--mut)">Bekal yang dibutuhkan: operasi bilangan bulat dan pecahan, serta bentuk aljabar sederhana.</p>
+    <h3 class="font-extrabold mt-4 mb-2">Peta belajar (ketuk untuk melompat)</h3>
+    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+      <button class="chip text-left" data-go="mat">📘 Materi<br><span class="text-xs font-normal">Konsep inti</span></button>
+      <button class="chip text-left" data-go="s1">🤔 Stimulus<br><span class="text-xs font-normal">Tebakan pembuka</span></button>
+      <button class="chip text-left" data-go="s2">⚖️ Simulasi<br><span class="text-xs font-normal">Timbangan dan garis bilangan</span></button>
+      <button class="chip text-left" data-go="s3">✏️ Tantangan<br><span class="text-xs font-normal">10 soal</span></button>
+      <button class="chip text-left" data-go="s4">💭 Refleksi<br><span class="text-xs font-normal">Rangkuman diri</span></button>
+    </div>
+  </section>
+
+  <!-- TAHAP 1: STIMULUS -->
+  <section id="s1" class="stage card">
+    <h2 class="text-xl font-extrabold mb-2">Tebak harga buku!</h2>
+    <p>Dina membeli <b>2 buku tulis</b> (harga sama) dan <b>1 pulpen Rp3.000</b>. Total bayar <b>Rp15.000</b>.</p>
+    <div class="flex items-center justify-center gap-2 text-3xl sm:text-4xl my-4 flex-wrap" aria-hidden="true">📒 + 📒 + ✏️ <span class="text-xl font-extrabold">= Rp15.000</span></div>
+    <p class="font-bold mb-2">Berapa harga satu buku tulis?</p>
+    <div class="flex gap-2 flex-wrap" id="guess"></div>
+    <div id="guessfb"></div>
+  </section>
+
+  <!-- TAHAP 2: SIMULASI -->
+  <section id="mat" class="stage">
+    <details class="card mb-3" open><summary class="font-extrabold cursor-pointer flex items-center" style="min-height:44px">📘 Materi ringkas (ketuk untuk buka/tutup)</summary>
+      <div class="grid sm:grid-cols-2 gap-3 mt-2 text-sm sm:text-base">
+        <div><h3 class="font-extrabold mb-1">Persamaan linear satu variabel</h3><p>Kalimat matematika dengan tanda <b>=</b> dan satu variabel berpangkat 1. Bentuk umum: <span class="key">ax + b = c</span>, dengan a ≠ 0.</p><p class="mt-1">Menyelesaikan berarti mencari nilai x yang membuat kedua ruas sama. Caranya: <span class="key">tambah, kurang, kali, atau bagi kedua ruas dengan bilangan yang sama</span> (tidak boleh dibagi 0).</p><p class="mt-1">Contoh: 2x + 3 = 15 → 2x = 12 → <b>x = 6</b>.</p></div>
+        <div><h3 class="font-extrabold mb-1">Pertidaksamaan linear satu variabel</h3><p>Memakai tanda <b>&lt;, ≤, &gt;, ≥</b>. Penyelesaiannya berupa <b>sekumpulan nilai</b>, digambar sebagai daerah pada garis bilangan. Lingkaran kosong untuk &lt; dan &gt;, lingkaran penuh untuk ≤ dan ≥.</p><p class="mt-1">Sifatnya sama dengan persamaan, tetapi <span class="key">dikali atau dibagi bilangan negatif → tanda dibalik</span>.</p><p class="mt-1">Contoh: −2x + 3 &gt; 11 → −2x &gt; 8 → <b>x &lt; −4</b>.</p></div>
+        <div class="sm:col-span-2"><h3 class="font-extrabold mb-1">Soal cerita: 4 langkah</h3><ol class="list-decimal pl-5"><li>Misalkan hal yang dicari dengan x.</li><li>Susun model. Kata “minimal” → ≥, “paling banyak” → ≤, “lebih dari” → &gt;, “kurang dari” → &lt;.</li><li>Selesaikan modelnya.</li><li>Periksa hasilnya, lalu jawab sesuai konteks cerita.</li></ol></div>
+      </div></details>
+    <button class="btn w-full mt-3" data-go="s2">Coba di simulasi ▸</button>
+  </section>
+
+  <!-- TAHAP 2: SIMULASI -->
+  <section id="s2" class="stage">
+    <div class="flex gap-2 mb-3" id="modes">
+      <button class="chip flex-1" data-m="eq">Persamaan (=)</button>
+      <button class="chip flex-1" data-m="ineq">Pertidaksamaan (&lt; &gt;)</button>
+    </div>
+    <div class="grid md:grid-cols-2 gap-3">
+      <div class="card">
+        <div id="eqline" class="text-center text-2xl font-extrabold mb-1"></div>
+        <div id="bal"></div>
+        <div id="status" class="fb text-center font-extrabold"></div>
+        <div class="mt-2 text-xs text-center" style="color:var(--mut)">Biru = bilangan positif · Oranye = bilangan negatif</div>
+        <div id="nl" class="mt-2"></div>
+      </div>
+      <div class="flex flex-col gap-3">
+        <div class="card">
+          <h3 class="font-extrabold mb-2">Atur soalnya</h3>
+          <div class="font-bold text-sm mb-1">Koefisien a</div>
+          <div class="flex gap-2 flex-wrap mb-2" id="achips"></div>
+          <div id="opwrap" class="hidden">
+            <div class="font-bold text-sm mb-1">Tanda</div>
+            <div class="flex gap-2 flex-wrap mb-2" id="opchips"></div>
+          </div>
+          <label class="font-bold text-sm">b = <span id="vb"></span></label>
+          <input type="range" id="b" min="-6" max="6" step="1" value="3">
+          <label class="font-bold text-sm">Ruas kanan c = <span id="vc"></span></label>
+          <input type="range" id="c" min="-6" max="20" step="1" value="11">
+          <label class="font-bold text-sm">Coba nilai x = <span id="vx"></span></label>
+          <input type="range" id="x" min="-10" max="10" step="0.5" value="0">
+          <button class="btn ghost w-full mt-2" id="resetsim">↺ Reset simulasi</button>
+        </div>
+        <div class="card">
+          <h3 class="font-extrabold mb-2">Penjelasan otomatis</h3>
+          <div id="concept"></div>
+        </div>
+        <div class="card">
+          <h3 class="font-extrabold mb-2">Langkah penyelesaian</h3>
+          <div id="steps" class="space-y-1 text-lg"></div>
+          <button class="btn w-full mt-2" id="stepbtn"></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAHAP 3: TANTANGAN -->
+  <section id="s3" class="stage card">
+    <h2 class="text-xl font-extrabold mb-1">Mini-tantangan</h2>
+    <div id="chal"></div>
+  </section>
+
+  <!-- TAHAP 4: REFLEKSI -->
+  <section id="s4" class="stage card">
+    <h2 class="text-xl font-extrabold mb-2">Refleksi</h2>
+    <div id="recap" class="fb tag-ok font-extrabold mb-3"></div>
+    <button class="btn w-full mb-3" id="pdf2" data-pdf="1" style="display:none">📄 Unduh hasil tantangan (PDF)</button>
+    <p class="font-bold">Tiga kunci hari ini:</p>
+    <ul class="list-disc pl-5 my-2 space-y-1">
+      <li>Apa pun yang dilakukan pada satu ruas, <span class="key">lakukan juga pada ruas lainnya</span>.</li>
+      <li>Kalikan atau bagi dengan bilangan <span class="key">negatif → tanda dibalik</span>.</li>
+      <li>Soal cerita: tentukan variabel, <span class="key">susun model</span>, baru selesaikan.</li>
+    </ul>
+    <p class="font-bold mt-3">Ketuk yang sudah kamu kuasai:</p>
+    <div id="refl"></div>
+    <div id="reflmsg" class="fb tag-ok mt-3 font-bold" style="display:none"></div>
+    <p class="font-bold mt-4 mb-1">Tulis satu situasi di sekitarmu yang bisa dimodelkan dengan persamaan atau pertidaksamaan:</p>
+    <textarea placeholder="Contoh: uang saku Rp20.000, jajan Rp3.000 tiap hari…"></textarea>
+    <button class="btn w-full mt-3" id="restart">↺ Mulai dari awal</button>
+  </section>
+  </main>
+
+  <div class="flex justify-between gap-3 mt-4 navbtns">
+    <button id="prev" class="btn ghost">← Kembali</button>
+    <button id="next" class="btn">Lanjut →</button>
+  </div>
+</div>
+<div id="toast" role="status"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const M='−';
+const fmt=n=>{const r=Math.round(n*100)/100;return String(r).replace('-',M).replace('.',',')};
+const term=a=>a===1?'x':a===-1?M+'x':fmt(a)+'x';
+const lhs=(a,b)=>term(a)+(b>0?' + '+b:b<0?' '+M+' '+(-b):'');
+const flip={'<':'>','>':'<','≤':'≥','≥':'≤','=':'='};
+const clamp=(v,l,h)=>Math.max(l,Math.min(h,v));
+const test=(L,c,o)=>o==='='?L===c:o==='<'?L<c:o==='≤'?L<=c:o==='>'?L>c:L>=c;
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2200)}
+
+/* ---------- Navigasi 4 tahap ---------- */
+const ORDER=[['tp','🎯','Tujuan Pembelajaran'],['pen','👋','Pendahuluan'],['mat','📘','Materi'],['s1','🤔','Stimulus'],['s2','⚖️','Simulasi'],['s3','✏️','Tantangan'],['s4','💭','Refleksi']];
+let stage=0;const seen=new Set();
+function menu(o){$('side').classList.toggle('open',o);$('scrim').classList.toggle('show',o)}
+function go(n){
+  n=clamp(n,0,ORDER.length-1);stage=n;seen.add(n);
+  ORDER.forEach((s,i)=>$(s[0]).classList.toggle('show',i===n));
+  $('stepper').innerHTML=ORDER.map((s,i)=>(i===0?'<div class="nav-grp">Pengantar</div>':i===3?'<div class="nav-grp">Tahap belajar</div>':'')+`<button class="nav-btn ${i===n?'on':''}" data-n="${i}" ${i===n?'aria-current="step"':''}><span>${s[1]}</span><span class="flex-1">${s[2]}</span>${seen.has(i)&&i!==n?'<span style="color:var(--ok)">✓</span>':''}</button>`).join('');
+  $('prev').style.visibility=n===0?'hidden':'visible';
+  $('next').style.visibility=n===ORDER.length-1?'hidden':'visible';
+  if(n===6)recap();
+  menu(false);window.scrollTo({top:0,behavior:'smooth'});
+}
+$('stepper').onclick=e=>{const b=e.target.closest('[data-n]');if(b)go(+b.dataset.n)};
+$('prev').onclick=()=>go(stage-1);$('next').onclick=()=>go(stage+1);
+$('menubtn').onclick=()=>menu(true);$('closemenu').onclick=()=>menu(false);$('scrim').onclick=()=>menu(false);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(ORDER.findIndex(s=>s[0]===b.dataset.go))});
+
+/* ---------- Tahap 1: tebakan ---------- */
+$('guess').innerHTML=[4,6,8].map(v=>`<button class="chip" data-v="${v}">Rp${v}.000</button>`).join('');
+$('guess').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;const v=+b.dataset.v;
+  $('guessfb').innerHTML=v===6
+   ?`<div class="fb tag-ok"><b>Tepat!</b> Kamu menghitung (15 − 3) ÷ 2 = 6. Itulah cara menyelesaikan <span class="key">2x + 3 = 15</span>. Sekarang kita lihat mengapa langkah itu sah, lewat timbangan.</div>`
+   :`<div class="fb tag-bad"><b>Cek lagi:</b> 2 × ${v} + 3 = ${2*v+3}, bukan 15. Tenang, di tahap berikutnya ada timbangan yang membantumu menemukan nilai pastinya.</div>`;
+  toast(v===6?'Benar! Lanjut ke simulasi':'Belum pas, coba lagi')};
+
+/* ---------- Tahap 2: simulasi ---------- */
+let S;
+function defaults(mode){return{mode,a:2,b:3,c:11,x:0,op:'<',steps:0}}
+function calc(){const{a,b,c,x,mode,op}=S;const L=a*x+b;const o=mode==='eq'?'=':op;
+  return{L,o,truth:test(L,c,o),s0:(c-b)/a,o2:(mode==='ineq'&&a<0)?flip[o]:o}}
+function units(n,x0,yb,neg){let h='';for(let i=0;i<Math.abs(n);i++)h+=`<rect x="${x0+(i%10)*9}" y="${yb-8-Math.floor(i/10)*9}" width="8" height="8" rx="2" class="${neg?'un':'up'}"/>`;return h}
+function pan(px,py,inner,label){return`<g transform="translate(${px.toFixed(1)},${py.toFixed(1)})"><path d="M0 0L-50 45M0 0L50 45" class="str"/><rect x="-55" y="45" width="110" height="6" rx="3" class="plate"/>${inner}<text y="76" text-anchor="middle" class="lbl">${label}</text></g>`}
+function balance(L){
+  const{a,b,c}=S;const th=clamp((c-L)*2.5,-16,16)*Math.PI/180;
+  const lx=180-120*Math.cos(th),ly=70-120*Math.sin(th),rx=180+120*Math.cos(th),ry=70+120*Math.sin(th);
+  const k=Math.abs(a),tw=k*24-2;let bl='';
+  for(let i=0;i<k;i++){const px=-tw/2+i*24;bl+=`<rect x="${px}" y="25" width="22" height="20" rx="4" class="${a<0?'un':'blk'}"/><text x="${px+11}" y="40" text-anchor="middle" class="bt">x</text>`}
+  const left=bl+units(b,-45,23,b<0),right=units(c,-45,43,c<0);
+  return`<svg viewBox="0 0 360 250" role="img" aria-label="Timbangan dengan ruas kiri dan kanan"><path d="M180 70L152 240H208Z" class="stand"/><line x1="${lx}" y1="${ly}" x2="${rx}" y2="${ry}" class="beam"/><circle cx="180" cy="70" r="8" class="plate"/>${pan(lx,ly,left,'Kiri = '+fmt(L))}${pan(rx,ry,right,'Kanan = '+fmt(c))}</svg>`}
+const xv=v=>20+(v+10)*16;
+function numline(){
+  const{x,c,b,mode}=S;const{o,o2,s0,truth}=calc();let h='<svg viewBox="0 0 360 76" role="img" aria-label="Garis bilangan"><line x1="20" y1="40" x2="340" y2="40" class="tk"/>';
+  const sx=xv(clamp(s0,-10,10));
+  if(mode==='ineq'){h+=(o2==='>'||o2==='≥')?`<line x1="${sx}" y1="40" x2="340" y2="40" class="shade"/>`:`<line x1="20" y1="40" x2="${sx}" y2="40" class="shade"/>`}
+  for(let v=-10;v<=10;v++){h+=`<line x1="${xv(v)}" y1="${v%5?36:33}" x2="${xv(v)}" y2="44" class="tk"/>`;if(v%2===0)h+=`<text x="${xv(v)}" y="60" text-anchor="middle" class="tl">${fmt(v)}</text>`}
+  const strict=o2==='<'||o2==='>';
+  h+=`<circle cx="${sx}" cy="40" r="6.5" class="${mode==='ineq'&&strict?'doto':'dotf'}"/>`;
+  const tx=xv(clamp(x,-10,10));h+=`<path d="M${tx} 30L${tx-7} 17H${tx+7}Z" class="${truth?'tok':'tbd'}"/><text x="${clamp(tx,28,332)}" y="11" text-anchor="middle" class="lbl">x = ${fmt(x)}</text></svg>`;
+  return h}
+function concept(){
+  const{a,b,c,x,mode}=S;const{L,o,truth,s0,o2}=calc();
+  if(mode==='eq'){
+    if(L===c)return`<b>Seimbang!</b> Saat x = ${fmt(x)}, kiri ${fmt(L)} = kanan ${fmt(c)}. Nilai ini adalah <span class="key">penyelesaian</span>.`;
+    const heavy=L>c?'kiri':'kanan',dir=(L>c)===(a>0)?'kecilkan':'besarkan';
+    return`Sisi <b>${heavy}</b> lebih berat (${fmt(L)} ≠ ${fmt(c)}). Coba <b>${dir}</b> nilai x. Kuncinya: <span class="key">operasi yang sama di kedua ruas</span> menjaga timbangan tetap seimbang.`}
+  return`Untuk x = ${fmt(x)}: ${fmt(L)} ${o} ${fmt(c)} → <b class="${truth?'tag-ok':'tag-bad'} px-1 rounded">${truth?'BENAR':'SALAH'}</b>.<br>Himpunan penyelesaian: <span class="key">x ${o2} ${fmt(s0)}</span> (daerah biru pada garis bilangan).<br>`+
+    (a<0?`<span class="key">a negatif!</span> Saat dibagi ${a}, tanda <b>${o}</b> dibalik menjadi <b>${o2}</b>.`:`a positif, jadi tanda <b>${o}</b> tetap. Lingkaran kosong = batas tidak ikut; lingkaran penuh = ikut.`)}
+function stepsHTML(){
+  const{a,b,c,mode}=S;const{o,o2,s0}=calc();const r=[`<div>① ${lhs(a,b)} ${o} ${fmt(c)}</div>`];
+  if(S.steps>=1)r.push(`<div>② ${b>0?`Kurangi ${b} di kedua ruas`:b<0?`Tambah ${-b} di kedua ruas`:'b = 0, tidak ada yang dipindah'} → <span class="key">${term(a)} ${o} ${fmt(c-b)}</span></div>`);
+  if(S.steps>=2)r.push(`<div>③ ${a===1?'Koefisien 1, tidak perlu dibagi':mode==='ineq'&&a<0?`Bagi dengan ${a} (negatif), <span class="key">tanda dibalik</span>`:`Bagi kedua ruas dengan ${a}`} → <span class="key">x ${o2} ${fmt(s0)}</span></div>`);
+  $('stepbtn').textContent=S.steps<2?'Langkah berikutnya ▸':'Ulang langkah ↺';return r.join('')}
+function render(){
+  const{a,b,c,x,mode}=S;const d=calc();
+  $('eqline').innerHTML=`${lhs(a,b)} ${d.o} ${fmt(c)}`;
+  $('bal').innerHTML=balance(d.L);
+  const st=$('status');
+  if(mode==='eq'){st.className='fb text-center font-extrabold '+(d.L===c?'tag-ok':'tag-bad');st.textContent=d.L===c?'⚖️ Seimbang: x = '+fmt(x)+' adalah penyelesaian':(d.L>c?'⬇️ Kiri lebih berat':'⬇️ Kanan lebih berat')}
+  else{st.className='fb text-center font-extrabold '+(d.truth?'tag-ok':'tag-bad');st.textContent=(d.truth?'✔ ':'✘ ')+fmt(d.L)+' '+d.o+' '+fmt(c)+(d.truth?' (benar)':' (salah)')}
+  $('nl').innerHTML=numline();$('concept').innerHTML=concept();$('steps').innerHTML=stepsHTML();
+  $('vb').textContent=fmt(b);$('vc').textContent=fmt(c);$('vx').textContent=fmt(x);
+  document.querySelectorAll('#modes .chip').forEach(e=>e.classList.toggle('on',e.dataset.m===mode));
+}
+function chips(){
+  const as=S.mode==='eq'?[1,2,3,4]:[-3,-2,-1,1,2,3];
+  $('achips').innerHTML=as.map(v=>`<button class="chip ${v===S.a?'on':''}" data-a="${v}">${fmt(v)}</button>`).join('');
+  $('opwrap').classList.toggle('hidden',S.mode==='eq');
+  $('opchips').innerHTML=['<','≤','>','≥'].map(v=>`<button class="chip ${v===S.op?'on':''}" data-o="${v}">${v}</button>`).join('')}
+function reset(mode,msg){S=defaults(mode);['b','c','x'].forEach(k=>$(k).value=S[k]);chips();render();if(msg)toast('Simulasi direset')}
+$('achips').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;S.a=+b.dataset.a;S.steps=0;chips();render()};
+$('opchips').onclick=e=>{const b=e.target.closest('[data-o]');if(!b)return;S.op=b.dataset.o;S.steps=0;chips();render()};
+['b','c','x'].forEach(k=>$(k).oninput=e=>{S[k]=+e.target.value;if(k!=='x')S.steps=0;render()});
+$('modes').onclick=e=>{const b=e.target.closest('[data-m]');if(b)reset(b.dataset.m)};
+$('stepbtn').onclick=()=>{S.steps=S.steps<2?S.steps+1:0;render()};
+$('resetsim').onclick=()=>reset(S.mode,1);
+
+/* ---------- Tahap 3: tantangan ---------- */
+const Q=[
+ {q:'Dina membeli 3 kg jeruk dan membayar ongkos kirim Rp5.000. Total bayar Rp32.000. Berapa harga 1 kg jeruk?',o:['Rp7.000','Rp9.000','Rp12.000','Rp27.000'],a:1,
+  ok:'Misalkan harga 1 kg = x. Model: 3x + 5 = 32 → 3x = 27 → x = 9. Jadi Rp9.000.',
+  w:['Substitusi: 3 × 7 + 5 = 26, bukan 32.','','Substitusi: 3 × 12 + 5 = 41, bukan 32.','27 adalah nilai 3x setelah dikurangi ongkos. Kamu lupa membagi dengan 3.']},
+ {q:'Raka punya tabungan Rp40.000 dan menabung Rp5.000 tiap minggu. Ia ingin membeli sepatu seharga Rp100.000. Setelah m minggu, tabungannya cukup jika…',o:['m ≥ 12','m ≤ 12','m ≥ 28','m > 12'],a:0,
+  ok:'Model: 40 + 5m ≥ 100 → 5m ≥ 60 → m ≥ 12. Pada minggu ke-12 uangnya pas Rp100.000, jadi sudah cukup (tanda ≥).',
+  w:['','Semakin banyak minggu, tabungan makin besar. Jadi arah tandanya tidak mungkin ≤.','28 muncul jika 40 ditambahkan, padahal 40 harus dikurangkan: 100 − 40 = 60.','Pada m = 12 uangnya tepat Rp100.000 dan sudah cukup, jadi 12 ikut: pakai ≥, bukan >.']},
+ {q:'Suhu air 30°C turun 2°C tiap menit. Setelah t menit, suhunya kurang dari 18°C. Modelnya 30 − 2t < 18. Penyelesaiannya…',o:['t > 6','t < 6','t > −6','t < −6'],a:0,
+  ok:'30 − 2t < 18 → −2t < −12. Dibagi −2 (negatif), tanda dibalik: t > 6. Cek: t = 7 → 30 − 14 = 16 < 18 ✔.',
+  w:['','Kamu lupa membalik tanda saat membagi −2. Cek: t = 3 → 30 − 6 = 24, tidak kurang dari 18.','−12 ÷ −2 = 6 (positif), bukan −6.','Hasil bagi seharusnya +6, dan tandanya juga perlu dibalik.']},
+ {q:'Selesaikan persamaan 5x − 7 = 18.',o:['x = 2,2','x = 25','x = 5','x = −5'],a:2,
+  ok:'5x − 7 = 18 → tambah 7 di kedua ruas: 5x = 25 → bagi 5: x = 5. Cek: 5 · 5 − 7 = 18 ✔.',
+  w:['Kamu memindahkan −7 dengan salah. Di kedua ruas harus ditambah 7: 5x = 18 + 7. Cek: 5 · 2,2 − 7 = 4, bukan 18.','25 adalah nilai 5x setelah ditambah 7. Kamu lupa membagi dengan 5.','','Cek: 5 · (−5) − 7 = −32, bukan 18.']},
+ {q:'Selesaikan persamaan 3x + 2 = x + 10.',o:['x = 6','x = 8','x = 2','x = 4'],a:3,
+  ok:'Kurangi x di kedua ruas: 2x + 2 = 10 → kurangi 2: 2x = 8 → bagi 2: x = 4. Cek: 3 · 4 + 2 = 14 dan 4 + 10 = 14 ✔.',
+  w:['Cek: 3 · 6 + 2 = 20, sedangkan 6 + 10 = 16. Belum sama.','8 adalah nilai 2x. Setelah 2x = 8, kedua ruas masih harus dibagi 2.','Cek: 3 · 2 + 2 = 8, sedangkan 2 + 10 = 12. Belum sama.','']},
+ {q:'Keliling sebuah persegi panjang 36 cm. Panjangnya 4 cm lebih dari lebarnya. Berapa lebar persegi panjang itu?',o:['11 cm','7 cm','8 cm','16 cm'],a:1,
+  ok:'Misalkan lebar = l, maka panjang = l + 4. Keliling: 2(l + l + 4) = 36 → 4l + 8 = 36 → 4l = 28 → l = 7. Jadi lebarnya 7 cm (panjangnya 11 cm).',
+  w:['11 cm adalah panjangnya (7 + 4), bukan lebarnya.','','Cek: lebar 8, panjang 12 → keliling 2(8 + 12) = 40, bukan 36.','Cek: lebar 16, panjang 20 → keliling 2(16 + 20) = 72, bukan 36.']},
+ {q:'Tarif ojek online: Rp4.000 tarif awal ditambah Rp2.500 tiap km. Rani membayar Rp19.000. Berapa km jarak perjalanannya?',o:['6 km','7,6 km','9,2 km','8 km'],a:0,
+  ok:'Misalkan jarak = k km. Model: 4.000 + 2.500k = 19.000 → 2.500k = 15.000 → k = 6. Jadi 6 km.',
+  w:['','7,6 adalah hasil 19.000 ÷ 2.500. Kamu lupa mengurangi tarif awal Rp4.000 lebih dulu.','9,2 muncul jika tarif awal ditambahkan. Seharusnya dikurangkan: 19.000 − 4.000.','Cek: 4.000 + 2.500 · 8 = 24.000, bukan 19.000.']},
+ {q:'Selesaikan pertidaksamaan 3x − 5 ≤ 10.',o:['x ≥ 5','x < 5','x ≤ 5','x ≤ 1,67'],a:2,
+  ok:'3x − 5 ≤ 10 → tambah 5: 3x ≤ 15 → bagi 3 (positif, tanda tetap): x ≤ 5.',
+  w:['Dibagi 3 (positif), jadi tanda tidak berubah. Arahnya tetap ≤.','Saat x = 5: 3 · 5 − 5 = 10 dan 10 ≤ 10 benar, jadi 5 ikut. Pakai ≤, bukan <.','','1,67 muncul jika 5 dikurangkan. Padahal −5 harus dipindah menjadi +5: 3x ≤ 15.']},
+ {q:'Selesaikan pertidaksamaan 5 − 3x ≥ −4.',o:['x ≥ 3','x ≤ −3','x ≥ −3','x ≤ 3'],a:3,
+  ok:'5 − 3x ≥ −4 → kurangi 5: −3x ≥ −9 → bagi −3 (negatif), tanda dibalik: x ≤ 3. Cek: x = 2 → 5 − 6 = −1 ≥ −4 ✔.',
+  w:['Kamu lupa membalik tanda saat dibagi −3. Cek: x = 4 → 5 − 12 = −7, tidak ≥ −4.','−9 ÷ −3 = 3 (positif), bukan −3.','Hasil bagi seharusnya +3, dan tandanya juga perlu dibalik.','']},
+ {q:'Lift sebuah gedung memuat paling berat 400 kg. Seorang kurir berbobot 60 kg masuk sambil membawa n kardus, masing-masing 20 kg. Paling banyak berapa kardus yang boleh ia bawa?',o:['20 kardus','17 kardus','18 kardus','16 kardus'],a:1,
+  ok:'Model: 60 + 20n ≤ 400 → 20n ≤ 340 → n ≤ 17. Jadi paling banyak 17 kardus (tepat 400 kg masih diperbolehkan).',
+  w:['20 muncul dari 400 ÷ 20. Kamu lupa memperhitungkan berat kurir 60 kg.','','Cek: 60 + 20 · 18 = 420 kg, melebihi 400 kg.','16 kardus masih aman, tetapi bukan yang paling banyak. 17 kardus masih muat (tepat 400 kg).']}];
+let qi=0,score=0,answered=false,rec=[],DL=null,studentName='';
+function renderQ(){
+  const el=$('chal');
+  if(qi>=Q.length){
+    const msg=score>=9?'Luar biasa! Kamu menguasai hampir semuanya 🎉':score>=7?'Bagus! Tinggal beberapa konsep lagi. Ulangi soal yang masih salah.':'Tidak apa-apa. Buka materi dan simulasi lagi, lalu coba ulang.';
+    el.innerHTML=`<div class="fb ${score>=7?'tag-ok':'tag-bad'} text-lg font-extrabold">Skor: ${score} / ${Q.length}</div><p class="my-2">${msg}</p><div class="pdfbox mb-2" style="${DL?'':'display:none'}"><label class="font-bold text-sm block" for="nm">Nama (untuk laporan PDF)</label><input id="nm" maxlength="60" placeholder="Tulis namamu" style="width:100%;border:2px solid var(--line);border-radius:12px;padding:10px;background:var(--card);color:var(--ink);min-height:46px;margin:4px 0 8px"><button class="btn w-full" data-pdf="1">📄 Unduh hasil (PDF)</button></div><div class="flex gap-2 flex-wrap"><button class="btn ghost" id="retry">↺ Ulangi tantangan</button><button class="btn ghost" id="backsim">Reset simulasi dan coba lagi</button><button class="btn" id="tor">Lanjut ke refleksi →</button></div>`;
+    if($('nm')){$('nm').value=studentName;$('nm').oninput=e=>{studentName=e.target.value}}
+    $('retry').onclick=()=>{qi=0;score=0;rec=[];renderQ()};$('backsim').onclick=()=>{reset('eq',1);go(4)};$('tor').onclick=()=>go(6);return}
+  const q=Q[qi];answered=false;
+  el.innerHTML=`<div style="height:8px;border-radius:8px;background:var(--line);margin-bottom:8px"><div style="height:8px;border-radius:8px;background:var(--pri);width:${qi/Q.length*100}%"></div></div><div class="text-sm font-bold mb-1" style="color:var(--mut)">Soal ${qi+1} dari ${Q.length}</div><p class="font-bold">${q.q}</p>`+q.o.map((t,i)=>`<button class="opt" data-i="${i}">${t}</button>`).join('')+'<div id="qfb"></div>'}
+$('chal').onclick=e=>{const b=e.target.closest('.opt');if(!b||answered)return;answered=true;
+  const i=+b.dataset.i,q=Q[qi],good=i===q.a;if(good)score++;rec[qi]={i,good};
+  document.querySelectorAll('.opt')[q.a].classList.add('right');if(!good)b.classList.add('wrong');
+  $('qfb').innerHTML=`<div class="fb ${good?'tag-ok':'tag-bad'}"><b>${good?'✅ Benar!':'❌ Belum tepat.'}</b> ${good?'':q.w[i]+'<br>'}<b>Pembahasan:</b> ${q.ok}</div><button class="btn w-full mt-3" id="nq">${qi<Q.length-1?'Soal berikutnya ▸':'Lihat hasil ▸'}</button>`;
+  $('nq').onclick=()=>{qi++;renderQ()}};
+
+/* ---------- Tahap 4: refleksi ---------- */
+const R=['Aku bisa menjelaskan mengapa kedua ruas harus dioperasikan sama','Aku tahu kapan tanda pertidaksamaan dibalik','Aku bisa menyusun model dari soal cerita'];
+$('refl').innerHTML=R.map(t=>`<button class="refl"><span>⬜</span>${t}</button>`).join('');
+$('refl').onclick=e=>{const b=e.target.closest('.refl');if(!b)return;b.classList.toggle('on');b.firstChild.textContent=b.classList.contains('on')?'✅':'⬜';
+  const n=document.querySelectorAll('.refl.on').length,m=$('reflmsg');m.style.display='block';
+  m.textContent=n===3?'Hebat! Kamu siap menerapkannya di soal baru.':n===0?'Tidak apa-apa. Kembali ke simulasi untuk berlatih lagi.':'Bagus. Latih lagi bagian yang belum dicentang di simulasi.'};
+function recap(){$('recap').textContent=qi>=Q.length?`Skor tantanganmu: ${score} dari ${Q.length}`:'Kerjakan mini-tantangan untuk melihat skormu.';$('pdf2').style.display=(DL&&qi>=Q.length)?'':'none'}
+$('restart').onclick=()=>{qi=0;score=0;rec=[];seen.clear();renderQ();reset('eq');$('guessfb').innerHTML='';document.querySelectorAll('.refl').forEach(b=>{b.classList.remove('on');b.firstChild.textContent='⬜'});$('reflmsg').style.display='none';go(0)};
+
+function clean(s){return String(s).replace(/−/g,'-').replace(/≤/g,'<=').replace(/≥/g,'>=').replace(/→/g,'->').replace(/✔/g,'(benar)').replace(/·/g,'x').replace(/[“”]/g,'"').replace(/’/g,"'").replace(/⅔/g,'2/3').replace(/[^\x20-\x7E\u00A0-\u00FF]/g,'')}
+async function dlPdf(){
+ if(!DL){toast('Unduh PDF belum tersedia di tampilan ini');return}
+ if(!window.jspdf){toast('Pustaka PDF belum termuat. Periksa koneksi internet.');return}
+ const nm=($('nm')&&$('nm').value.trim())||studentName.trim()||'-';
+ const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),m=16,tw=178;let y=18;
+ const tx=(t,sz,bold,col,ind)=>{doc.setFont('helvetica',bold?'bold':'normal');doc.setFontSize(sz);doc.setTextColor(...(col||[27,34,54]));
+  doc.splitTextToSize(clean(t),tw-(ind||0)).forEach(l=>{if(y>280){doc.addPage();y=18}doc.text(l,m+(ind||0),y);y+=sz*0.46})};
+ tx('Hasil Tantangan Matematika',17,1);y+=1;
+ tx('Persamaan dan Pertidaksamaan Linear Satu Variabel - Kelas VII',10);
+ tx('MTsN 1 Kota Malang',10);y+=3;
+ tx('Nama: '+nm,11,1);
+ tx('Tanggal: '+new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}),10);
+ tx('Skor: '+score+' dari '+Q.length+' (nilai '+score*10+')',13,1,[31,79,209]);y+=2;
+ Q.forEach((q,k)=>{const r=rec[k];if(!r)return;y+=3;
+  tx((k+1)+'. '+q.q,10,1);
+  tx('Jawabanmu: '+q.o[r.i]+(r.good?'  [BENAR]':'  [SALAH]'),10,1,r.good?[15,122,88]:[179,34,29],4);
+  if(!r.good){tx('Jawaban benar: '+q.o[q.a],10,0,null,4);tx('Kesalahan umum: '+q.w[r.i],9,0,[88,98,122],4)}
+  tx('Pembahasan: '+q.ok,9,0,[88,98,122],4)});
+ const n=doc.getNumberOfPages();for(let p=1;p<=n;p++){doc.setPage(p);doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(120,120,120);doc.text('Timbangan Ajaib - halaman '+p+' / '+n,105,291,{align:'center'})}
+ try{const r=await DL.save({filename:'hasil-tantangan-'+(nm.replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'').toLowerCase()||'siswa')+'.pdf',data:doc.output('blob')});toast(r.status==='saved'?'PDF tersimpan':'PDF dikirim')}
+ catch(e){toast(e&&e.code==='declined'?'Unduhan dibatalkan':'PDF tidak dapat diunduh di tampilan ini')}
+}
+document.addEventListener('click',e=>{if(e.target.closest('[data-pdf]'))dlPdf()});
+
+reset('eq');renderQ();go(0);
+if(window.claude&&claude.use)claude.use('downloads').then(d=>{DL=d;if(d)document.querySelectorAll('#chal .pdfbox').forEach(e=>e.style.display='');recap()}).catch(()=>{});
+</script>
+</body>
+</html>
